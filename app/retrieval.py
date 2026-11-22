@@ -124,8 +124,30 @@ def open_index(path: Path):
         db.close()
 
 
+def page_context(page_id: str) -> list[dict]:
+    """指定ページと同じ資料内の前後1ページを、重複なしで本文付きで返す。"""
+    pages_by_document = defaultdict(list)
+    for page in load_pages(RAG_SOURCE):
+        pages_by_document[page["document_id"]].append(page)
+
+    for document_pages in pages_by_document.values():
+        for index, page in enumerate(document_pages):
+            if page["page_id"] != page_id:
+                continue
+            # 資料ごとの順序だけを使うため、隣の資料へまたがらない。
+            context = document_pages[max(0, index - 1):index + 2]
+            unique = []
+            seen = set()
+            for context_page in context:
+                if context_page["page_id"] not in seen:
+                    seen.add(context_page["page_id"])
+                    unique.append(dict(context_page))
+            return unique
+    return []
+
+
 def search(query: str) -> list[dict]:
-    """質問を埋め込み、近いページを最大RAG_TOP_K件返す。"""
+    """質問を埋め込み、近いページと同じ資料内の前後ページを最大RAG_TOP_K件返す。"""
     if not isinstance(query, str) or not query.strip():
         raise ValueError("検索語が空です。")
     with open_index(RAG_DB) as db:
@@ -135,7 +157,28 @@ def search(query: str) -> list[dict]:
                    vec_distance_cosine(embedding, ?) AS distance
             FROM chunks ORDER BY distance, page_id LIMIT ?
         """, (sqlite_vec.serialize_float32(vector), RAG_TOP_K))
-        return [dict(row) for row in rows]
+        results = []
+        seen_page_ids = set()
+        for row in rows:
+            hit = dict(row)
+            page_id = hit["page_id"]
+            if page_id in seen_page_ids:
+                continue
+            seen_page_ids.add(page_id)
+            context = page_context(page_id)
+            hit["context"] = context
+            hit_index = next(
+                (index for index, page in enumerate(context) if page["page_id"] == page_id),
+                None,
+            )
+            hit["previous_page"] = context[hit_index - 1] if hit_index is not None and hit_index > 0 else None
+            hit["next_page"] = (
+                context[hit_index + 1]
+                if hit_index is not None and hit_index + 1 < len(context)
+                else None
+            )
+            results.append(hit)
+        return results
 
 
 def search_graph(query: str) -> dict:
@@ -157,6 +200,9 @@ def search_graph(query: str) -> dict:
     for rank, seed in enumerate(seeds):
         root = seed["page_id"]
         results.append({**pages[root], "distance": seed["distance"], "hops": 0,
+                        "context": seed.get("context", []),
+                        "previous_page": seed.get("previous_page"),
+                        "next_page": seed.get("next_page"),
                         "path": [{"id": root, "title": pages[root]["title"]}]})
         queue = deque([(root, [root])])
         visited = {root}
