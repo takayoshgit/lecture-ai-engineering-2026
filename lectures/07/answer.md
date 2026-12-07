@@ -7,18 +7,63 @@
 - STEP 3 の plan の最後の行：
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
-```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
-```
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::801829805030:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
+
 
 - STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
+
+- STEP 4 の `cloudfront_distribution_id`："E2KCBN25ON35KG"
 - STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
-```text
-
-```
+Bedrock response: {"output": {"message": {"content": [{"text": "LLM（Large Language Model）の今後の役割は、非常に多岐にわたり、以下のような分野で重要な役割を果たすと期待されています。\n\n### 1. 自然言語処理 (NLP)\nLLMは、テキスト生成、機械翻訳、チャットボット、感情分析、要約生成などの分野で、より高度で人間に近い対話を可能にします。これにより、より自然なコミュニケーションが実現し、顧客サービスやサポートの質が向上します。\n\n### 2. 教育\nLLMは、パーソナライズされた学習体験を提供し、生徒が個々のニーズや学習スタイルに合わせた教育リソースを利用できるようにします。また、教師の負担を軽減し、より効率的な教育プロセスを支援します。\n\n### 3. 医療\n医療分野では、LLMが電子健康記録の解析、診断支援、患者とのコミュニケーションなどに活用されます。これにより、医療従事者の効率を高め、患者のケアの質を向上させることができます。\n\n### 4. ビジネス分析\n企業は、LLMを使用して顧客データや市場トレンドの分析を行い、より効果的な戦略を立てることができます。例えば、消費者行動の予測、カスタマーフィードバックの分析、市場の動向の把握などに役立ちます。\n\n### 5. クリエイティブ産業\nLLMは、クリエイティブな分野でも大きな役割を果たす可能性があります。例えば、脚本の生成、音楽の作曲、アート作品の生成など、創作プロセスを支援し、新たな創造性を促進します。\n\n### 6. セキュリティ\nLLMは、詐欺やサイバー攻撃の検出、セキュリティ脅威の分析にも活用されます。リアルタイムで脅威を監視し、迅速な対応を可能にします。\n\n### 7. 自動化\n様々な業務における自動化においても、LLMは大きな役割を果たします。例えば、文書作成、データ入力、顧客サポートなど、多くのタスクを自動化し、業務効率を向上させることができます。\n\n### 課題と展望\nしかし、LLMの活"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 284, "outputTokens": 512, "totalTokens": 796, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-07T07:54:04.019000+00:00 2026/12/07/[$LATEST]0a4c9c30922d4ecbbf550845d4390d97 REPORT RequestId: 333c4bfc-1d9f-4776-9c5e-997bdd8d41f8      Duration: 3021.24 ms    Billed Duration: 3022 ms        Memory Size: 128 MB     Max Memory Used: 90 MB
 
 - 気づき・疑問：
 
@@ -26,48 +71,12 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
 - AI ツールを使った箇所と、自分で確かめた範囲：
 - 気づき・疑問：
 
-### 実装 の記録
-
-<!-- 実装まで進んだら書きます。 -->
-
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
-
-### 発展1 の記録
-
-<!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
-
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
-
-### 発展2 の記録
-
-<!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
-
-- 2-1 判断の基準（Green を出す前に決めたもの）：
-- 2-1 Green の変更：
-- 2-1 各段階の plan の最後の行（エイリアス化・カナリア・切り替え・切り戻し）：
-- 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
-- 2-1 切り替えたか、切り戻したか、その理由：
-- 2-1 切り戻しにかかった時間：
-- 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
-- 2-2 使った AI と、指示（貼り付け）：
-- 2-2 ① デプロイの報告と、自分の判断：
-- 2-2 ② カナリアの状況の報告と、自分の判断：
-- 2-2 ③ 切り替えの報告と、自分の判断：
-- 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：
 
 ## 片付け
 
