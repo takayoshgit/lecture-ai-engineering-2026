@@ -73,10 +73,24 @@ Bedrock response: {"output": {"message": {"content": [{"text": "LLM（Large Lang
 
 - どこまで進んだか：基礎
 - やったこと：
+LambdaからAmazon Bedrockを呼び出し、回答が生成されることを確認した。
+使用モデル：us.amazon.nova-lite-v1:0
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+公開範囲ーURLを知っている人がアクセス可能。
+構成ー
+役割　AWSサービス
+Web画面の配信　CloudFront
+静的ファイルの保存　S3
+ユーザー認証　Cognito
+APIの受付　API Gateway
+バックエンド処理　Lambda
+LLMによる推論　Amazon Bedrock
+ログの記録　CloudWatch Logs
+権限管理　IAM
 - AI ツールを使った箇所と、自分で確かめた範囲：
+AIツールは内容を読み解くのに利用した。何を行われているかの理解が不足していると強く感じた。
 - 気づき・疑問：
-
+コードの実行はProblem.md通りにやっていけば問題なくできるが、何がどう動いているか、どのコードかなど理解できない部分も非常に多かった。特に何が行われているかをAIに読み解かせる部分が多かった。どこを渡してはいけないかも苦労した。
 
 ## 片付け
 
